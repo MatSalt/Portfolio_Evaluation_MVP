@@ -4,7 +4,7 @@
 import { useState, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { usePortfolioAnalysis } from '@/hooks/usePortfolioAnalysis';
-import { BarChart3, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
+import { BarChart3, Sparkles, ArrowRight, Loader2, ExternalLink } from 'lucide-react';
 import TabbedAnalysisDisplay from '@/components/TabbedAnalysisDisplay';
 import { isStructuredResponse } from '@/types/portfolio';
 
@@ -58,7 +58,7 @@ export default function Home() {
       {/* 헤더 */}
       <header className="bg-white border-b border-gray-200 shadow-sm" role="banner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-blue-500 rounded-lg">
                 <BarChart3 className="h-8 w-8 text-white" />
@@ -72,6 +72,15 @@ export default function Home() {
                 </p>
               </div>
             </div>
+            <a
+              href="https://gnosis-cerebro-score-explained.figma.site/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 hover:border-blue-300 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              스코어 산출 방식이 궁금하다면?
+              <ExternalLink className="ml-2 h-4 w-4" />
+            </a>
           </div>
         </div>
       </header>
