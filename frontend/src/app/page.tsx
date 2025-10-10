@@ -4,9 +4,10 @@
 import { useState, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { usePortfolioAnalysis } from '@/hooks/usePortfolioAnalysis';
-import { BarChart3, Sparkles, ArrowRight, Loader2, ExternalLink } from 'lucide-react';
+import { BarChart3, Sparkles, ArrowRight, Loader2, ExternalLink, Image as ImageIcon } from 'lucide-react';
 import TabbedAnalysisDisplay from '@/components/TabbedAnalysisDisplay';
-import { isStructuredResponse } from '@/types/portfolio';
+import { isStructuredResponse, MAX_FILES } from '@/types/portfolio';
+import { loadSampleImage } from '@/utils/api';
 
 // Dynamic imports for code splitting
 const ImageUploader = dynamic(() => import('@/components/ImageUploader'), {
@@ -50,6 +51,34 @@ export default function Home() {
   // 다시 시작하기 핸들러
   const handleRestart = () => {
     reset();
+  };
+
+  // 예시 이미지 로드 핸들러
+  const handleLoadSampleImage = async () => {
+    try {
+      // MAX_FILES 체크
+      if (uploadState.files.length >= MAX_FILES) {
+        alert('최대 5개의 파일만 업로드 가능합니다.');
+        return;
+      }
+      
+      // 중복 체크
+      const isDuplicate = uploadState.files.some(f => f.name === 'sample-case.png');
+      if (isDuplicate) {
+        alert('예시 이미지가 이미 추가되어 있습니다.');
+        return;
+      }
+      
+      // 예시 이미지 로드
+      const sampleFile = await loadSampleImage();
+      
+      // 기존 파일에 추가
+      handleFileSelect([...uploadState.files, sampleFile]);
+      
+    } catch (error) {
+      alert('예시 이미지를 불러오는데 실패했습니다.');
+      console.error(error);
+    }
   };
 
   return (
@@ -168,6 +197,23 @@ export default function Home() {
                   disabled={isLoading}
                 />
               </Suspense>
+
+              {/* 예시 이미지 업로드 버튼 */}
+              <div className="text-center mt-6">
+                <div className="inline-flex flex-col items-center space-y-2">
+                  <button
+                    onClick={handleLoadSampleImage}
+                    disabled={isLoading}
+                    className="inline-flex items-center px-6 py-3 border-2 border-dashed border-blue-300 text-base font-semibold rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:border-blue-300"
+                  >
+                    <ImageIcon className="h-5 w-5 mr-2" />
+                    예시 이미지 업로드해보기
+                  </button>
+                  <p className="text-sm text-blue-600 font-medium">
+                    샘플 포트폴리오로 빠르게 테스트해보세요
+                  </p>
+                </div>
+              </div>
 
               {/* 포맷 선택 및 분석 버튼 */}
               {canAnalyze && (
