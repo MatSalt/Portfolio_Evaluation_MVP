@@ -159,7 +159,7 @@ export function fileToBase64(file: File): Promise<string> {
 export async function loadSampleImage(): Promise<File> {
   try {
     // 예시 이미지 fetch
-    const response = await fetch('/sample-case.png');
+    const response = await fetch('/sample_case.png');
     
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: 예시 이미지를 불러올 수 없습니다.`);
@@ -169,7 +169,7 @@ export async function loadSampleImage(): Promise<File> {
     const blob = await response.blob();
     
     // File 객체 생성
-    const file = new File([blob], 'sample-case.png', {
+    const file = new File([blob], 'sample_case.png', {
       type: 'image/png',
       lastModified: Date.now(),
     });

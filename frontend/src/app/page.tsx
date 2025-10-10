@@ -63,7 +63,7 @@ export default function Home() {
       }
       
       // 중복 체크
-      const isDuplicate = uploadState.files.some(f => f.name === 'sample-case.png');
+      const isDuplicate = uploadState.files.some(f => f.name === 'sample_case.png');
       if (isDuplicate) {
         alert('예시 이미지가 이미 추가되어 있습니다.');
         return;
