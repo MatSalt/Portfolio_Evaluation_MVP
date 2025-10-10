@@ -207,7 +207,7 @@ export default function Home() {
                     className="inline-flex items-center px-6 py-3 border-2 border-dashed border-blue-300 text-base font-semibold rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-50 disabled:hover:border-blue-300"
                   >
                     <ImageIcon className="h-5 w-5 mr-2" />
-                    예시 이미지 업로드해보기
+                    예시 이미지로 테스트해보기
                   </button>
                   <p className="text-sm text-blue-600 font-medium">
                     샘플 포트폴리오로 빠르게 테스트해보세요
