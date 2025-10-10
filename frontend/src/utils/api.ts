@@ -151,3 +151,34 @@ export function fileToBase64(file: File): Promise<string> {
     reader.readAsDataURL(file);
   });
 }
+
+/**
+ * 예시 이미지를 File 객체로 로드
+ * @returns Promise<File> - 예시 이미지 File 객체
+ */
+export async function loadSampleImage(): Promise<File> {
+  try {
+    // 예시 이미지 fetch
+    const response = await fetch('/sample_case.png');
+    
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: 예시 이미지를 불러올 수 없습니다.`);
+    }
+    
+    // Blob으로 변환
+    const blob = await response.blob();
+    
+    // File 객체 생성
+    const file = new File([blob], 'sample_case.png', {
+      type: 'image/png',
+      lastModified: Date.now(),
+    });
+    
+    return file;
+  } catch (error: any) {
+    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+      throw new Error('예시 이미지 파일을 찾을 수 없습니다. 서버를 확인해주세요.');
+    }
+    throw new Error(`예시 이미지 로드 실패: ${error.message}`);
+  }
+}
