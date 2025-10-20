@@ -147,7 +147,8 @@ export type TabContent =
   | DashboardContent
   | DeepDiveContent
   | AllStockScoresContent
-  | KeyStockAnalysisContent;
+  | KeyStockAnalysisContent
+  | InvestmentMastersContent;
 
 export interface Tab {
   tabId: string;
@@ -203,4 +204,123 @@ export function isAllStockScoresContent(content: TabContent): content is AllStoc
 
 export function isKeyStockAnalysisContent(content: TabContent): content is KeyStockAnalysisContent {
   return Array.isArray((content as any)?.analysisCards);
+}
+
+// ============================================
+// 투자 거장 인사이트 타입 (Phase 8 추가)
+// ============================================
+
+// Phase 1: 매도 자산
+export interface SellAsset {
+  name: string;
+  reason: string;
+  profitLoss: string;
+}
+
+export interface SellPhase {
+  assets: SellAsset[];
+  totalLiquidation: string;
+  breakdown: string[];
+}
+
+// Phase 2: 보유 자산
+export interface HoldAssetMetrics {
+  name: string;
+  value: string;
+  color: 'green' | 'blue' | 'amber' | 'red';
+}
+
+export interface HoldAsset {
+  name: string;
+  currentHolding: string;
+  action: string;
+  description: string;
+  metrics?: HoldAssetMetrics[];
+}
+
+export interface HoldPhase {
+  assets: HoldAsset[];
+}
+
+// Phase 3: 현금 전략
+export interface CashAllocation {
+  category: string;
+  percentage: string;
+  amount: string;
+  description: string;
+  color: 'blue' | 'amber' | 'green';
+}
+
+export interface WatchlistItem {
+  name: string;
+  targetPrice: string;
+  currentPrice: string;
+}
+
+export interface CashStrategy {
+  marketJudgment: string;
+  marketJudgmentDescription: string;
+  totalCash: string;
+  allocations: CashAllocation[];
+  watchlist: WatchlistItem[];
+}
+
+// 핵심 문제점
+export interface CoreProblem {
+  number: number;
+  title: string;
+  content: string;
+  buffettQuote: string;
+  severity: '위험' | '주의';
+}
+
+// 시장 진단
+export interface MarketDiagnosisItem {
+  title: string;
+  content: string;
+}
+
+export interface MarketDiagnosis {
+  items: MarketDiagnosisItem[];
+  conclusion: string;
+  conclusionDetail: string;
+}
+
+// 마무리
+export interface Closing {
+  coreMessage: string;
+  quote: string;
+  author: string;
+  postscript: string;
+}
+
+// 거장 분석 통합
+export interface BuffettAnalysis {
+  sellPhase: SellPhase;
+  holdPhase: HoldPhase;
+  cashStrategy: CashStrategy;
+  coreProblems: CoreProblem[];
+  marketDiagnosis: MarketDiagnosis;
+  closing: Closing;
+}
+
+export interface MasterInsight {
+  masterName: string;
+  masterNameKo: string;
+  philosophy: string;
+  analysis: BuffettAnalysis;
+}
+
+export interface InvestmentMastersContent {
+  masterInsights: MasterInsight[];
+}
+
+// Type Guard
+export function isInvestmentMastersContent(content: any): content is InvestmentMastersContent {
+  return (
+    content &&
+    typeof content === 'object' &&
+    'masterInsights' in content &&
+    Array.isArray(content.masterInsights)
+  );
 }

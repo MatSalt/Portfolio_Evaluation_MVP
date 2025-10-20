@@ -6,10 +6,14 @@
 """
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-from typing import Optional, List, Dict, Union, Any
+from typing import Optional, List, Dict, Union, Any, TYPE_CHECKING
 from enum import Enum
 import time
 from datetime import datetime
+
+# Forward reference로 순환 import 방지
+if TYPE_CHECKING:
+    from .investment_masters import InvestmentMastersContent
 
 class AnalysisStatus(str, Enum):
     """분석 상태"""
@@ -227,7 +231,7 @@ class KeyStockAnalysisContent(BaseModel):
 class Tab(BaseModel):
     """탭 데이터"""
     tabId: str = Field(
-        ..., description="탭 ID: dashboard, deepDive, allStockScores, keyStockAnalysis"
+        ..., description="탭 ID: dashboard, deepDive, allStockScores, keyStockAnalysis, investmentMasters"
     )
     tabTitle: str = Field(..., description="탭 제목")
     # Union 타입만 사용 (dict 제거 - response_schema 호환성)
@@ -236,6 +240,7 @@ class Tab(BaseModel):
         DeepDiveContent,
         AllStockScoresContent,
         KeyStockAnalysisContent,
+        "InvestmentMastersContent",  # forward reference
     ] = Field(..., description="탭 컨텐츠")
 
     @model_validator(mode="before")
@@ -255,17 +260,23 @@ class Tab(BaseModel):
             "deepDive": DeepDiveContent,
             "allStockScores": AllStockScoresContent,
             "keyStockAnalysis": KeyStockAnalysisContent,
+            "investmentMasters": "InvestmentMastersContent",  # forward reference
         }
 
         if tab_id in model_map:
-            data["content"] = model_map[tab_id].model_validate(content)
+            # investmentMasters는 런타임에 import
+            if tab_id == "investmentMasters":
+                from .investment_masters import InvestmentMastersContent
+                data["content"] = InvestmentMastersContent.model_validate(content)
+            else:
+                data["content"] = model_map[tab_id].model_validate(content)
 
         return data
 
     @field_validator("tabId")
     @classmethod
     def validate_tab_id(cls, v):
-        valid_ids = ["dashboard", "deepDive", "allStockScores", "keyStockAnalysis"]
+        valid_ids = ["dashboard", "deepDive", "allStockScores", "keyStockAnalysis", "investmentMasters"]
         if v not in valid_ids:
             raise ValueError(f"유효하지 않은 탭 ID: {v}. 허용값: {valid_ids}")
         return v
@@ -275,7 +286,7 @@ class PortfolioReport(BaseModel):
     """포트폴리오 리포트"""
     version: str = Field(default="1.0", description="리포트 버전")
     reportDate: str = Field(..., description="리포트 생성 날짜 (YYYY-MM-DD)")
-    tabs: List[Tab] = Field(..., min_items=4, max_items=4, description="4개 탭 데이터")
+    tabs: List[Tab] = Field(..., min_items=4, max_items=5, description="4-5개 탭 데이터")
 
     @field_validator("reportDate")
     @classmethod
@@ -291,10 +302,17 @@ class PortfolioReport(BaseModel):
     def validate_tabs(cls, v):
         tab_ids = [tab.tabId for tab in v]
         required_ids = ["dashboard", "deepDive", "allStockScores", "keyStockAnalysis"]
-        if set(tab_ids) != set(required_ids):
+        
+        # 필수 4개 탭 확인
+        if not all(req_id in tab_ids for req_id in required_ids):
             raise ValueError(
                 f"필수 탭 누락. 필요: {required_ids}, 현재: {tab_ids}"
             )
+        
+        # investmentMasters는 선택적 (Graceful degradation)
+        if len(v) == 5 and "investmentMasters" not in tab_ids:
+            raise ValueError("5개 탭인 경우 investmentMasters 포함 필요")
+        
         return v
 
 
