@@ -5,8 +5,10 @@ Portfolio Evaluation MVP - 서비스 패키지
 """
 
 from .gemini_service import GeminiService, get_gemini_service
+from .investment_masters_service import InvestmentMastersService
 
 __all__ = [
     "GeminiService",
-    "get_gemini_service"
+    "get_gemini_service",
+    "InvestmentMastersService",
 ]

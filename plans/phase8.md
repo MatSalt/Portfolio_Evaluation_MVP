@@ -1452,12 +1452,18 @@ export default function InvestmentMastersTab({ content }: InvestmentMastersTabPr
                     </span>
                   </div>
                   <div className="space-y-1 text-sm text-gray-600">
-                    {analysis.sellPhase.breakdown.map((item, idx) => (
-                      <div key={idx} className="flex justify-between">
-                        <span>{item.split(':')[0]}:</span>
-                        <span className="font-mono">{item.split(':')[1]}</span>
-                      </div>
-                    ))}
+                    {analysis.sellPhase.breakdown.map((item, idx) => {
+                      const parts = item.split(':');
+                      const label = parts[0] || '';
+                      const value = parts.length > 1 ? parts.slice(1).join(':').trim() : '';
+
+                      return (
+                        <div key={idx} className="flex justify-between">
+                          <span>{label}:</span>
+                          <span className="font-mono">{value}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </AccordionContent>
@@ -1835,11 +1841,14 @@ async def test_graceful_degradation(gemini_service, monkeypatch):
     with open("tests/fixtures/sample_portfolio.jpg", "rb") as f:
         image_data = f.read()
     
-    # analyze_investment_masters가 실패하도록 Mock
+    # InvestmentMastersService.analyze_investment_masters가 실패하도록 Mock
     async def mock_fail(*args, **kwargs):
         raise Exception("거장 분석 실패 시뮬레이션")
     
-    monkeypatch.setattr(gemini_service, "analyze_investment_masters", mock_fail)
+    monkeypatch.setattr(
+        "services.investment_masters_service.InvestmentMastersService.analyze_investment_masters", 
+        mock_fail
+    )
     
     # 병렬 분석 (거장 분석 실패해도 기본 분석은 성공)
     result = await gemini_service.analyze_with_masters([image_data])
@@ -1852,7 +1861,7 @@ async def test_graceful_degradation(gemini_service, monkeypatch):
 
 def test_pydantic_model_validation():
     """Pydantic 모델 검증 테스트"""
-    from models.portfolio import (
+    from models import (
         SellAsset, SellPhase, HoldAsset, HoldPhase,
         CashAllocation, CashStrategy, CoreProblem,
         MarketDiagnosis, Closing, BuffettAnalysis,

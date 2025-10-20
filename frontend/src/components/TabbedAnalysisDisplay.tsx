@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { StructuredAnalysisResponse, TabContent, isDashboardContent, isDeepDiveContent, isAllStockScoresContent, isKeyStockAnalysisContent } from '@/types/portfolio';
-import { BarChart3, TrendingUp, Table, FileText } from 'lucide-react';
+import { StructuredAnalysisResponse, TabContent, isDashboardContent, isDeepDiveContent, isAllStockScoresContent, isKeyStockAnalysisContent, isInvestmentMastersContent } from '@/types/portfolio';
+import { BarChart3, TrendingUp, Table, FileText, Lightbulb } from 'lucide-react';
 import DashboardTab from './tabs/DashboardTab';
 import AllStockScoresTab from './tabs/AllStockScoresTab';
 import DeepDiveTab from './tabs/DeepDiveTab';
 import KeyStockAnalysisTab from './tabs/KeyStockAnalysisTab';
+import InvestmentMastersTab from './tabs/InvestmentMastersTab';  // 신규 추가
 
 interface TabbedAnalysisDisplayProps {
   data: StructuredAnalysisResponse;
@@ -17,6 +18,7 @@ const TAB_ICONS = {
   deepDive: TrendingUp,
   allStockScores: Table,
   keyStockAnalysis: FileText,
+  investmentMasters: Lightbulb,  // 신규 추가
 };
 
 export default function TabbedAnalysisDisplay({ data }: TabbedAnalysisDisplayProps) {
@@ -41,6 +43,9 @@ export default function TabbedAnalysisDisplay({ data }: TabbedAnalysisDisplayPro
         break;
       case 'keyStockAnalysis':
         if (isKeyStockAnalysisContent(content)) return <KeyStockAnalysisTab content={content} />;
+        break;
+      case 'investmentMasters':  // 신규 추가
+        if (isInvestmentMastersContent(content)) return <InvestmentMastersTab content={content} />;
         break;
       default:
         break;

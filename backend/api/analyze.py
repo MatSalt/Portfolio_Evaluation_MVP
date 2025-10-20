@@ -35,7 +35,7 @@ router = APIRouter()
         503: {"model": ErrorResponse, "description": "서비스 사용 불가"},
     },
     summary="포트폴리오 이미지 분석",
-    description="업로드된 포트폴리오 스크린샷을 분석하여 마크다운 또는 4개 탭 구조의 JSON을 반환합니다. 기본값은 마크다운입니다."
+    description="업로드된 포트폴리오 스크린샷을 분석하여 마크다운 또는 구조화된 JSON을 반환합니다. JSON 형식은 기본 4개 탭 + 거장의 시선 탭(5개 탭)을 포함합니다. 기본값은 마크다운입니다."
 )
 async def analyze_portfolio(
     files: List[UploadFile] = File(
@@ -136,11 +136,18 @@ async def analyze_portfolio(
         # 3. Gemini API를 통한 분석 (format에 따라 구조화/마크다운 통합 처리)
         try:
             logger.info(f"Gemini 분석 시작 (ID: {request_id}, 이미지 수: {len(image_data_list)}, format: {format})")
-            result = await gemini_service.analyze_portfolio_structured(
-                image_data_list=image_data_list,
-                format_type=format
-            )
-            logger.info(f"Gemini 분석 완료 (ID: {request_id})")
+            
+            if format == "json":
+                # JSON 형식 (5개 탭 포함, 병렬 처리)
+                result = await gemini_service.analyze_with_masters(image_data_list)
+                logger.info(f"JSON 분석 완료 - 탭 수: {len(result.portfolioReport.tabs)} (ID: {request_id})")
+            else:
+                # Markdown 형식 (하위 호환성)
+                result = await gemini_service.analyze_portfolio_structured(
+                    image_data_list=image_data_list,
+                    format_type=format
+                )
+                logger.info(f"Markdown 분석 완료 (ID: {request_id})")
             
         except TimeoutError as e:
             logger.error(f"Gemini API 타임아웃 (ID: {request_id}): {str(e)}")
