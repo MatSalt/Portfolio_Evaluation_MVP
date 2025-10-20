@@ -1139,6 +1139,79 @@ class GeminiService:
                 images_processed=len(image_data_list),
             )
 
+    async def analyze_with_masters(
+        self,
+        image_data_list: List[bytes]
+    ) -> StructuredAnalysisResponse:
+        """
+        기본 포트폴리오 분석 + 투자 거장 인사이트 병렬 처리
+        
+        Args:
+            image_data_list: 이미지 바이트 데이터 리스트
+            
+        Returns:
+            StructuredAnalysisResponse: 5개 탭 통합 응답 (거장 분석 성공 시)
+        """
+        try:
+            start_time = time.time()
+            request_id = str(uuid.uuid4())
+            
+            logger.info(f"병렬 분석 시작 (Request ID: {request_id})")
+            
+            # InvestmentMastersService 인스턴스 생성 (지연 초기화)
+            from services.investment_masters_service import InvestmentMastersService
+            masters_service = InvestmentMastersService(gemini_service=self)
+            
+            # 두 분석을 병렬로 실행
+            portfolio_task = self.analyze_portfolio_structured(image_data_list, format_type="json")
+            masters_task = masters_service.analyze_investment_masters(image_data_list)
+            
+            # asyncio.gather로 동시 실행 (한 쪽 실패해도 계속 진행)
+            results = await asyncio.gather(
+                portfolio_task,
+                masters_task,
+                return_exceptions=True
+            )
+            
+            portfolio_result, masters_result = results
+            
+            # 기본 분석 실패 시 에러 발생
+            if isinstance(portfolio_result, Exception):
+                logger.error(f"기본 포트폴리오 분석 실패: {portfolio_result}")
+                raise portfolio_result
+            
+            # 거장 분석 실패 시 경고만 출력 (Graceful degradation)
+            if isinstance(masters_result, Exception):
+                logger.warning(f"투자 거장 인사이트 분석 실패 (계속 진행): {masters_result}")
+                masters_result = None
+            
+            # 5번째 탭 추가 (거장 분석 성공 시에만)
+            if masters_result:
+                # Tab 객체로 변환하여 추가
+                from models.portfolio import Tab
+                masters_tab = Tab(
+                    tabId="investmentMasters",
+                    tabTitle="거장의 시선",
+                    content=masters_result
+                )
+                portfolio_result.portfolioReport.tabs.append(masters_tab)
+                logger.info("투자 거장 인사이트 탭 추가 완료")
+            else:
+                logger.warning("투자 거장 인사이트 탭 생략 (분석 실패)")
+            
+            # 처리 시간 업데이트
+            processing_time = time.time() - start_time
+            portfolio_result.processing_time = processing_time
+            
+            logger.info(f"병렬 분석 완료 (총 시간: {processing_time:.2f}초, 탭 수: {len(portfolio_result.portfolioReport.tabs)})")
+            
+            return portfolio_result
+            
+        except Exception as e:
+            logger.error(f"병렬 분석 실패: {str(e)}")
+            raise
+
+
 # 싱글톤 인스턴스
 _gemini_service: Optional[GeminiService] = None
 

@@ -1,0 +1,84 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img [ref=e8]
+          - generic [ref=e10]:
+            - heading "포트폴리오 스코어" [level=1] [ref=e11]
+            - paragraph [ref=e12]: AI 기반 포트폴리오 분석 서비스
+        - link "스코어 산출 방식이 궁금하다면?" [ref=e13] [cursor=pointer]:
+          - /url: https://gnosis-cerebro-score-explained.figma.site/
+          - text: 스코어 산출 방식이 궁금하다면?
+          - img [ref=e14] [cursor=pointer]
+    - main [ref=e18]:
+      - progressbar "분석 진행 단계" [ref=e19]:
+        - generic [ref=e20]:
+          - generic [ref=e21]:
+            - generic [ref=e22]: "1"
+            - generic [ref=e23]: 이미지 업로드
+          - img [ref=e24]
+          - generic [ref=e26]:
+            - generic [ref=e27]: "2"
+            - generic [ref=e28]: AI 분석
+          - img [ref=e29]
+          - generic [ref=e31]:
+            - generic [ref=e32]: "3"
+            - generic [ref=e33]: 분석 결과
+      - generic [ref=e35]:
+        - generic [ref=e36]:
+          - heading "포트폴리오를 분석해보세요" [level=2] [ref=e37]
+          - paragraph [ref=e38]: 증권사 앱의 포트폴리오 화면을 캡처하여 업로드하면, AI가 최신 시장 정보를 검색하여 전문가 수준의 투자 분석을 제공합니다.
+        - generic [ref=e39]:
+          - button "Choose File" [ref=e40]
+          - generic [ref=e41]:
+            - generic [ref=e42]:
+              - generic [ref=e43]:
+                - img "미리보기 1" [ref=e45]
+                - button "이미지 1 제거" [ref=e46]:
+                  - img [ref=e47]
+                - generic [ref=e50]: sample_portfolio.jpg
+                - generic [ref=e51]: 0.3 MB
+              - button "추가" [ref=e52] [cursor=pointer]:
+                - img [ref=e53] [cursor=pointer]
+                - generic [ref=e56] [cursor=pointer]: 추가
+            - generic [ref=e57]: 1/5개 파일 선택됨
+          - paragraph [ref=e59]: "지원 형식: PNG, JPEG • 권장 크기: 최소 800x600px • 최대 파일 크기: 10MB"
+        - generic [ref=e61]:
+          - button "예시 이미지로 테스트해보기" [ref=e62]:
+            - img [ref=e63]
+            - text: 예시 이미지로 테스트해보기
+          - paragraph [ref=e67]: 샘플 포트폴리오로 빠르게 테스트해보세요
+        - generic [ref=e68]:
+          - generic [ref=e70]:
+            - button "탭 뷰" [ref=e71]
+            - button "마크다운 뷰" [ref=e72]
+          - button "AI 분석 시작하기" [ref=e73]:
+            - img [ref=e74]
+            - text: AI 분석 시작하기
+      - generic [ref=e77]:
+        - heading "왜 포트폴리오 스코어를 선택해야 할까요?" [level=3] [ref=e79]
+        - generic [ref=e80]:
+          - generic [ref=e81]:
+            - img [ref=e83]
+            - heading "전문가 수준 분석" [level=4] [ref=e85]
+            - paragraph [ref=e86]: AI가 펀더멘탈, 기술적 분석, 거시경제 등 다각도로 포트폴리오를 평가합니다.
+          - generic [ref=e87]:
+            - img [ref=e89]
+            - heading "즉시 결과 확인" [level=4] [ref=e92]
+            - paragraph [ref=e93]: 이미지 업로드 후 10분 이내에 최신 시장 정보 기반 상세한 분석 리포트를 받아보세요.
+          - generic [ref=e94]:
+            - img [ref=e96]
+            - heading "실행 가능한 인사이트" [level=4] [ref=e98]
+            - paragraph [ref=e99]: 단순한 분석을 넘어 구체적인 개선 방안과 투자 전략을 제시합니다.
+    - contentinfo [ref=e100]:
+      - generic [ref=e102]:
+        - paragraph [ref=e103]: © 2025 포트폴리오 스코어. All rights reserved.
+        - paragraph [ref=e104]: AI 기반 포트폴리오 분석 서비스 • 투자 참고용으로만 활용하세요
+  - button "Open Next.js Dev Tools" [ref=e110] [cursor=pointer]:
+    - img [ref=e111] [cursor=pointer]
+  - alert [ref=e114]
+```
